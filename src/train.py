@@ -26,6 +26,7 @@ training_args = TrainingArguments(
     output_dir="qa_model_output",
     learning_rate=2e-5,
     per_device_train_batch_size=16,
+    per_device_eval_batch_size=16,
     eval_strategy="epoch",
     num_train_epochs=15,
     weight_decay=0.01,
