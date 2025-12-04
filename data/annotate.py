@@ -9,11 +9,6 @@ OUTPUT_FILE = "data/llm_annotated_draft.csv"
 MAX_ANSWER_TO_CONTEXT_RATIO = 0.90
 
 def auto_annotate():
-    """
-    Uses a pre-trained QA model to generate draft annotations,
-    filtering out overly-long answers.
-    """
-
     device = 0 if torch.cuda.is_available() else -1
     print(f"Loading model '{MODEL_NAME}' on device {device}...")
     qa_pipeline = pipeline(
@@ -74,7 +69,6 @@ def auto_annotate():
 
     print(f"\nDone! Draft annotations saved to '{OUTPUT_FILE}'.")
     print(f"Skipped {skipped_count} records (empty or failed processing).")
-    print(f"This new file is ready for human verification.")
 
 if __name__ == "__main__":
     auto_annotate()

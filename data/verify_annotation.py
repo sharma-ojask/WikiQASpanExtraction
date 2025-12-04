@@ -8,10 +8,6 @@ VERIFIER_MODEL_NAME = "bert-large-uncased-whole-word-masking-finetuned-squad"
 VERIFIED_FILE = "data/extractive_qa.csv"
 
 def verify_annotations():
-    """
-    Uses a second, different QA model to cross-verify the draft annotations.
-    """
-
     device = 0 if torch.cuda.is_available() else -1
     print(f"Loading verifier model '{VERIFIER_MODEL_NAME}' on device {device}...")
     verifier_pipeline = pipeline(
@@ -48,7 +44,6 @@ def verify_annotations():
                 model_b_text = result_b['answer'].strip()
 
                 if model_a_text == model_b_text:
-                    # Models in agreement. Auto-verified.
                     verified_writer.writerow(row)
                     verified_count += 1
 
