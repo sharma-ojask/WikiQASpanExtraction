@@ -23,7 +23,6 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 MODEL_CHECKPOINT = "distilbert-base-cased-distilled-squad"
 
 def normalize_text(s):
-    """Lower text, remove punctuation, articles and extra whitespace."""
     import re
     s = s.lower()
     s = re.sub(r"\b(a|an|the)\b", " ", s)
@@ -31,7 +30,6 @@ def normalize_text(s):
     return " ".join(s.split())
 
 def compute_metrics_single(gold_text, pred_text):
-    """Computes EM and F1 for a single pair."""
     gold_toks = normalize_text(gold_text).split()
     pred_toks = normalize_text(pred_text).split()
 
@@ -72,10 +70,7 @@ def get_predictions(model, tokenizer, dataset_raw, config, batch_size=16):
             example_id = batch["example_id"][j]
             start_idx = start_logits[j].argmax()
             end_idx = end_logits[j].argmax()
-
             score = start_logits[j][start_idx] + end_logits[j][end_idx]
-
-            # Extract text
             current_input_ids = batch["input_ids"][j]
             pred_tokens = current_input_ids[start_idx : end_idx + 1]
             pred_text = tokenizer.decode(pred_tokens, skip_special_tokens=True)
@@ -120,7 +115,6 @@ def run_analysis_pipeline(raw_datasets):
     tokenizer = AutoTokenizer.from_pretrained(MODEL_CHECKPOINT)
     config = TokenizationConfig()
 
-    print("\n>>> Evaluating Zero-Shot Baseline (Pre-trained SQuAD)...")
     model_zs = AutoModelForQuestionAnswering.from_pretrained(MODEL_CHECKPOINT)
     zs_buckets, zs_em, zs_f1 = evaluate_stratified(model_zs, tokenizer, raw_datasets["validation"], config)
     print(f"Zero-Shot Overall: EM={zs_em:.2f}, F1={zs_f1:.2f}")
@@ -134,7 +128,7 @@ def run_analysis_pipeline(raw_datasets):
     best_model = None
 
     for frac in fractions:
-        print(f"\n\n>>> Training on {frac*100}% of data... <<<")
+        print(f"\nTraining on {frac*100}% of data")
 
         if frac < 1.0:
             subset_size = int(len(full_train) * frac)
@@ -177,9 +171,7 @@ def run_analysis_pipeline(raw_datasets):
         if frac == 1.0:
             best_model = model
 
-    print("\n>>> Evaluating Best Fine-Tuned Model...")
     ft_buckets, ft_em, ft_f1 = evaluate_stratified(best_model, tokenizer, raw_datasets["validation"], config)
-
     return efficiency_results, zs_buckets, ft_buckets
 
 def print_stratified_comparison(zs_buckets, ft_buckets):
@@ -202,12 +194,8 @@ def print_stratified_comparison(zs_buckets, ft_buckets):
 
 if __name__ == "__main__":
     raw_datasets = load_extractive_qa_dataset(DATA_PATH)
-
     eff_res, zs_buckets, ft_buckets = run_analysis_pipeline(raw_datasets)
 
-    print("\n\n" + "="*40)
-    print("FINAL DATA EFFICIENCY REPORT")
-    print("="*40)
     print(f"{'Fraction':<10} | {'EM':<8} | {'F1':<8}")
     print("-" * 46)
     for frac in [0.0, 0.1, 0.25, 0.5, 1.0]:

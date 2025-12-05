@@ -10,28 +10,22 @@ MAX_ANSWER_TO_CONTEXT_RATIO = 0.90
 
 def auto_annotate():
     device = 0 if torch.cuda.is_available() else -1
-    print(f"Loading model '{MODEL_NAME}' on device {device}...")
     qa_pipeline = pipeline(
         "question-answering",
         model=MODEL_NAME,
         tokenizer=MODEL_NAME,
         device=device
     )
-    print("Model loaded.")
+    print("Loaded model.")
 
-    try:
-        with open(INPUT_FILE, 'r', encoding='utf-8') as f_in:
-            reader = csv.reader(f_in)
-            header = next(reader) # header: [id, question, context]
-            rows = list(reader)
-    except FileNotFoundError:
-        print(f"ERROR: Input file not found: {INPUT_FILE}")
-        return
+    with open(INPUT_FILE, 'r', encoding='utf-8') as f_in:
+        reader = csv.reader(f_in)
+        header = next(reader) # header: [id, question, context]
+        rows = list(reader)
 
     output_header = header + ["answer_text", "answer_start", "answer_end"]
     skipped_count = 0
 
-    print(f"Processing {len(rows)} records from '{INPUT_FILE}'...")
     with open(OUTPUT_FILE, 'w', newline='', encoding='utf-8') as f_out:
         writer = csv.writer(f_out)
         writer.writerow(output_header)
@@ -64,11 +58,10 @@ def auto_annotate():
                 writer.writerow([q_id, question, context, answer_text, answer_start, answer_end])
 
             except Exception as e:
-                print(f"Warning: Failed to process row {q_id}. Error: {e}")
                 skipped_count += 1
 
-    print(f"\nDone! Draft annotations saved to '{OUTPUT_FILE}'.")
-    print(f"Skipped {skipped_count} records (empty or failed processing).")
+    print(f"Draft annotations saved to '{OUTPUT_FILE}'.")
+    print(f"Skipped {skipped_count} records due to failure.")
 
 if __name__ == "__main__":
     auto_annotate()

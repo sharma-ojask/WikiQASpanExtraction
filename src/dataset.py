@@ -1,9 +1,3 @@
-"""
-Utilities to load the WikiQA span extraction data and convert it into
-tokenized features that can be used for training/evaluating extractive
-question answering models such as DistilBERT.
-"""
-
 from dataclasses import dataclass
 from typing import Dict, List
 
@@ -16,11 +10,6 @@ DEFAULT_DATA_PATH = "data/extractive_qa.csv"
 
 @dataclass
 class TokenizationConfig:
-    """
-    Configuration options controlling how contexts/questions are tokenized
-    and aligned to the gold span indices.
-    """
-
     model_name: str = "distilbert-base-cased"
     max_length: int = 384
     doc_stride: int = 128
@@ -32,16 +21,11 @@ def load_extractive_qa_dataset(
     validation_size: float = 0.2,
     seed: int = 42,
 ) -> DatasetDict:
-    """
-    Load the annotated WikiQA data from CSV and return a DatasetDict with
-    train/validation splits.
-    """
     raw_dataset = load_dataset("csv", data_files=csv_path)["train"]
     dataset_dict = raw_dataset.train_test_split(
         test_size=validation_size, seed=seed, shuffle=True
     )
 
-    # Rename the splits for clarity
     return DatasetDict(
         {
             "train": dataset_dict["train"],
@@ -51,11 +35,6 @@ def load_extractive_qa_dataset(
 
 
 def build_tokenizer(model_name: str) -> PreTrainedTokenizerBase:
-    """
-    Convenience helper that always returns a fast tokenizer which exposes
-    the offset mappings required for span alignment.
-    """
-
     return AutoTokenizer.from_pretrained(model_name, use_fast=True)
 
 
@@ -154,10 +133,6 @@ def tokenize_training_dataset(
     tokenizer: PreTrainedTokenizerBase,
     config: TokenizationConfig,
 ) -> Dataset:
-    """
-    Tokenize and align for the training split.
-    """
-
     return dataset.map(
         lambda examples: _prepare_examples(
             examples, tokenizer, config=config, is_training=True
@@ -172,11 +147,6 @@ def tokenize_validation_dataset(
     tokenizer: PreTrainedTokenizerBase,
     config: TokenizationConfig,
 ) -> Dataset:
-    """
-    Tokenize the validation split. Alignment metadata is preserved so that
-    post-processing can project predictions back to character spans.
-    """
-
     return dataset.map(
         lambda examples: _prepare_examples(
             examples, tokenizer, config=config, is_training=False
